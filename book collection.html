@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hannah's Picture Book Collection</title>
+<style>
+  :root { --ink:#2d2a26; --cream:#faf7f1; --card:#fff; --terracotta:#c96f4a; --sage:#7a9464; --sky:#5b8ba8; --gold:#d9a441; --line:#e6ded2; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Liberation Sans','Segoe UI',Arial,sans-serif; background:var(--cream); color:var(--ink); line-height:1.55; }
+  header { background:var(--sky); color:#fff; padding:2.2rem 1.5rem 1.8rem; text-align:center; }
+  header h1 { font-size:1.6rem; } header p { opacity:.92; max-width:46rem; margin:.4rem auto 0; }
+  main { max-width:72rem; margin:0 auto; padding:1.5rem; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:1rem 0 1.2rem; }
+  .toolbar input[type=search], .toolbar select { padding:.5rem .7rem; border:1px solid var(--line); border-radius:.4rem; font-size:.9rem; background:#fff; }
+  .toolbar input[type=search] { flex:1; min-width:15rem; }
+  .toolbar button { background:var(--terracotta); color:#fff; border:none; border-radius:.4rem; padding:.5rem 1rem; font-size:.9rem; font-weight:bold; cursor:pointer; }
+  .toolbar button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .toolbar button:hover { filter:brightness(.95); }
+  .stats { font-size:.85rem; color:#6b655c; margin-bottom:.8rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(21rem, 1fr)); gap:1rem; }
+  .book { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1rem; display:flex; gap:.9rem; }
+  .cover { width:6.5rem; min-width:6.5rem; height:8.6rem; border-radius:.35rem; object-fit:cover; background:#efe9df; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  .coverph { width:6.5rem; min-width:6.5rem; height:8.6rem; border-radius:.35rem; background:#efe9df; display:flex; align-items:center; justify-content:center; text-align:center; font-size:.72rem; color:#9a9285; padding:.4rem; }
+  .book .body { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .book h3 { font-size:.98rem; line-height:1.3; }
+  .book .author { font-size:.82rem; color:#6b655c; margin-bottom:.3rem; }
+  .book .age { font-size:.76rem; color:var(--sky); font-weight:bold; }
+  .tags { display:flex; flex-wrap:wrap; gap:.3rem; margin:.4rem 0; }
+  .tag { background:#f0ebdf; border-radius:1rem; padding:.12rem .55rem; font-size:.7rem; }
+  .book .summary { font-size:.83rem; color:#4c463e; margin:.2rem 0 .4rem; }
+  .book .mynote { font-size:.8rem; background:#fdf9ec; border-left:3px solid var(--gold); padding:.35rem .55rem; border-radius:.25rem; margin:.2rem 0 .4rem; white-space:pre-wrap; }
+  .book .mynote b { color:#9a6b14; font-size:.7rem; text-transform:uppercase; letter-spacing:.04rem; }
+  .stars { color:var(--gold); font-size:.85rem; letter-spacing:.1rem; }
+.stars button { background:none; border:none; padding:0 1px; font-size:inherit; color:inherit; cursor:pointer; line-height:1; }
+.stars button:hover { transform:scale(1.25); }
+.stars button.rated { color:var(--gold); }
+.stars button.unrated { color:#d8d0c2; }
+  .book .actions { display:flex; gap:.4rem; margin-top:auto; padding-top:.4rem; }
+  .book .actions button { flex:1; border:1px solid var(--line); background:#fff; border-radius:.35rem; padding:.3rem; font-size:.78rem; cursor:pointer; }
+  .book .actions button.del { color:#b23b2e; }
+  .empty { text-align:center; padding:3rem 1rem; color:#6b655c; background:#fff; border:1px dashed var(--line); border-radius:.6rem; }
+  dialog { border:none; border-radius:.7rem; padding:0; max-width:32rem; width:94%; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  dialog::backdrop { background:rgba(45,42,38,.5); }
+  .dlg-head { background:var(--terracotta); color:#fff; padding:.9rem 1.2rem; font-weight:bold; }
+  form { padding:1rem 1.2rem 1.2rem; display:grid; gap:.55rem; max-height:75vh; overflow:auto; }
+  form label { font-size:.8rem; font-weight:bold; color:#4c463e; display:block; margin-bottom:.12rem; }
+  form input, form select, form textarea { width:100%; padding:.42rem .6rem; border:1px solid var(--line); border-radius:.4rem; font-size:.88rem; font-family:inherit; }
+  form .row2 { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  form .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem; }
+  form .frow { display:flex; gap:.8rem; justify-content:flex-end; margin-top:.3rem; }
+  form button { padding:.5rem 1.1rem; border-radius:.4rem; border:none; font-weight:bold; cursor:pointer; font-size:.88rem; }
+  .save { background:var(--sage); color:#fff; } .cancel { background:#fff; border:1px solid var(--line) !important; color:var(--ink); }
+  footer { text-align:center; color:#8a8378; font-size:.8rem; padding:2rem 1rem 2.5rem; }
+  #scanVideo { width:100%; }
+  .chipbox { display:flex; flex-wrap:wrap; gap:.35rem; }
+  .lchip { cursor:pointer; border:1px solid var(--line); border-radius:1rem; padding:.18rem .6rem; font-size:.76rem; background:#fff; user-select:none; }
+  .lchip.on { background:var(--sage); color:#fff; border-color:var(--sage); }
+  .langs { font-size:.78rem; color:#5b8ba8; margin:.15rem 0 .3rem; }
+  .hint { background:#eef4f8; border-left:4px solid var(--sky); padding:.7rem 1rem; font-size:.86rem; border-radius:0 .5rem .5rem 0; margin:.8rem 0 1.2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hannah's Picture Book Collection</h1>
+  <p>All 100 classic starter books are pre-loaded below — shown in full whenever the search box is blank — plus every book you add. Search by title, author, summary, keyword, or your own notes.</p>
+</header>
+<main>
+
+<div class="hint"><strong>How it works:</strong> the 100 starter books are pre-loaded; the gold <em>My note</em> boxes are yours alone — click <em>Note</em> on any book to write a reminder to yourself. Everything saves in this browser. Use <strong>Export</strong> regularly for a JSON backup (covers and all) and <strong>Import</strong> to restore anywhere.</div>
+
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search title, author, summary, keyword, or your notes…">
+  <select id="fAge"><option value="">All ages</option><option>0–2</option><option>2–5</option><option>5–8</option><option>8+</option><option>Adult</option></select>
+  <select id="fTag"><option value="">All keywords</option></select>
+  <select id="fLang"><option value="">All languages</option></select>
+  <select id="fRating"><option value="">All ratings</option><option value="5">★★★★★ 5 stars</option><option value="4+">★★★★ 4 stars +</option><option value="3+">★★★ 3 stars +</option><option value="0">Unrated</option></select>
+  <button id="scanBtn">Scan barcode</button>
+  <button id="addBtn">+ Add book</button>
+  <button id="exportBtn" class="ghost">Export</button>
+  <button id="importBtn" class="ghost">Import</button>
+  <input type="file" id="importFile" accept=".json" hidden>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden>
+  <h3 style="margin-bottom:.4rem">No books to show</h3>
+  <p>Clear the search box (or any dropdown) to see all 100 starter books again, or add a new one with <strong>+ Add book</strong>.</p>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-head" id="dlgTitle">Edit book</div>
+  <form id="bookForm">
+    <input type="hidden" id="editId">
+    <div><label for="title">Title *</label><input id="title" required></div>
+    <div class="row2">
+      <div><label for="author">Author</label><input id="author"></div>
+      <div><label for="illustrator">Illustrator</label><input id="illustrator"></div>
+    </div>
+    <div class="row2">
+      <div><label for="age">Age range</label><select id="age"><option></option><option>0–2</option><option>2–5</option><option>5–8</option><option>8+</option><option>Adult</option></select></div>
+      <div><label for="rating">Rating</label><select id="rating"><option value="0">Unrated</option><option value="1">★</option><option value="2">★★</option><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option></select></div>
+    </div>
+    <div><label for="cover">Cover image URL</label><input id="cover" placeholder="https://…"></div>
+    <div><label for="tags">5 keywords (comma-separated)</label><input id="tags" placeholder="friendship, sharing, ocean"></div>
+    <div><label>Languages this book is available in (select all)</label>
+      <div id="langChips" class="chipbox"></div>
+      <input id="langCustom" placeholder="Other language — type and press Enter" style="margin-top:.35rem">
+    </div>
+    <div><label for="summary">Summary</label><textarea id="summary" rows="2"></textarea></div>
+    <div><label for="notes">My note to myself</label><textarea id="notes" rows="2" placeholder="When to use it, which class loved it, activity ideas…"></textarea></div>
+    <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Classroom A, shelf 2"></div>
+    <div class="frow"><button type="button" class="cancel" id="cancelBtn">Cancel</button><button type="submit" class="save">Save book</button></div>
+  </form>
+</dialog>
+
+
+<dialog id="scanDlg" style="max-width:26rem">
+  <div class="dlg-head">Scan a book barcode</div>
+  <form onsubmit="return false" style="padding:1rem 1.2rem 1.2rem">
+    <video id="scanVideo" playsinline style="width:100%;border-radius:.5rem;background:#000;min-height:11rem"></video>
+    <p id="scanStatus" style="font-size:.84rem;color:#6b655c;margin:.5rem 0">Point your camera at the book's barcode (the one starting with 978).</p>
+    <div id="scanResult" style="display:none;background:#eef4f8;border-radius:.5rem;padding:.7rem;font-size:.88rem">
+      <strong id="srTitle"></strong>
+      <div id="srAuthor" style="color:#6b655c;font-size:.82rem"></div>
+      <div id="srMeta" style="color:#9a9285;font-size:.76rem;margin-bottom:.4rem"></div>
+      <div style="display:flex;gap:.5rem;justify-content:flex-end">
+        <button type="button" class="cancel" id="srDiscard">Discard</button>
+        <button type="button" class="save" id="srUse">Add this book</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.6rem">
+      <button type="button" class="cancel" id="scanClose">Close</button>
+    </div>
+  </form>
+</dialog>
+
+</main>
+<footer>Version v3 (100 books pre-loaded) · Starter covers from Open Library · Your notes and additions saved locally in this browser · Export regularly to keep a backup.</footer>
+
+<script>
+// Starter collection: 100 classic picture books.
+// ISBNs and cover URLs from Open Library (covers.openlibrary.org).
+// Summaries and keywords written for this catalog.
+const STARTER_BOOKS = [
+ {
+  "title": "Where the Wild Things Are",
+  "author": "Maurice Sendak",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "imagination",
+   "emotions",
+   "wild things",
+   "home",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9788420465562",
+  "cover": "https://covers.openlibrary.org/b/id/50842-M.jpg",
+  "year": 1963,
+  "summary": "Max sails to the island of the Wild Things, becomes their king, and chooses to sail home to where someone loves him best of all.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Very Hungry Caterpillar",
+  "author": "Eric Carle",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "counting",
+   "days of the week",
+   "metamorphosis",
+   "food",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9781844448791",
+  "cover": "https://covers.openlibrary.org/b/id/7835968-M.jpg",
+  "year": 1969,
+  "summary": "A hungry caterpillar eats through the week, spins a cocoon, and emerges as a butterfly.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Goodnight Moon",
+  "author": "Margaret Wise Brown",
+  "age": "0–2",
+  "lang": "English",
+  "tags": [
+   "bedtime",
+   "routine",
+   "rhyme",
+   "comfort",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780694700943",
+  "cover": "https://covers.openlibrary.org/b/id/35556-M.jpg",
+  "year": 1947,
+  "summary": "A little rabbit says goodnight to every object in the great green room in this soothing bedtime ritual.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Brown Bear, Brown Bear, What Do You See?",
+  "author": "Bill Martin",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "colors",
+   "animals",
+   "pattern",
+   "prediction",
+   "ESL"
+  ],
+  "rating": 0,
+  "isbn": "9780030592454",
+  "cover": "https://covers.openlibrary.org/b/id/12624136-M.jpg",
+  "year": 1967,
+  "summary": "A predictable chain of colored animals asks what each one sees, building color words and confidence.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Cat in the Hat",
+  "author": "Dr. Seuss",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "rhyme",
+   "mischief",
+   "adventure",
+   "classic",
+   "humor"
+  ],
+  "rating": 0,
+  "isbn": "9780679864271",
+  "cover": "https://covers.openlibrary.org/b/id/11342-M.jpg",
+  "year": 1957,
+  "summary": "A mischievous cat turns a rainy day upside down for Sally and her brother — then cleans it all up.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Green Eggs and Ham",
+  "author": "Dr. Seuss",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "trying new things",
+   "rhyme",
+   "repetition",
+   "humor",
+   "persistence"
+  ],
+  "rating": 0,
+  "isbn": "9789652294661",
+  "cover": "https://covers.openlibrary.org/b/id/231746-M.jpg",
+  "year": 1960,
+  "summary": "Sam-I-am persists until the unnamed skeptic tries — and loves — green eggs and ham.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "One Fish Two Fish Red Fish Blue Fish",
+  "author": "Dr. Seuss",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "counting",
+   "opposites",
+   "rhyme",
+   "silly",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780679863472",
+  "cover": "https://covers.openlibrary.org/b/id/12096-M.jpg",
+  "year": 1960,
+  "summary": "A romp through silly creatures, counting, and opposites in classic Seussian rhyme.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Hop on Pop",
+  "author": "Dr. Seuss",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "phonics",
+   "word families",
+   "rhyme",
+   "beginner",
+   "ESL"
+  ],
+  "rating": 0,
+  "isbn": "9780001718111",
+  "cover": "https://covers.openlibrary.org/b/id/254551-M.jpg",
+  "year": 1963,
+  "summary": "Minimal pairs and short sentences turn word families into play for beginning readers.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Corduroy",
+  "author": "Don Freeman",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "friendship",
+   "belonging",
+   "perseverance",
+   "toys",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780881035476",
+  "cover": "https://covers.openlibrary.org/b/id/1333207-M.jpg",
+  "year": 1968,
+  "summary": "A department-store bear searches for his lost button and finds the home — and friend — he was waiting for.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Caps for Sale",
+  "author": "Esphyr Slobodkina",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "monkeys",
+   "pattern",
+   "humor",
+   "problem-solving",
+   "retelling"
+  ],
+  "rating": 0,
+  "isbn": "9780590335300",
+  "cover": "https://covers.openlibrary.org/b/id/50821-M.jpg",
+  "year": 1968,
+  "summary": "A peddler's caps are snatched by monkeys who copy his every move until he outwits them.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Harold and the Purple Crayon",
+  "author": "Crockett Johnson",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "imagination",
+   "drawing",
+   "adventure",
+   "creativity",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9786071116499",
+  "cover": "https://covers.openlibrary.org/b/id/50758-M.jpg",
+  "year": 1955,
+  "summary": "Harold draws his own world — and his way home — with one purple crayon.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Make Way for Ducklings",
+  "author": "Robert McCloskey",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "ducks",
+   "Boston",
+   "community",
+   "safety",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780670050178",
+  "cover": "https://covers.openlibrary.org/b/id/400659-M.jpg",
+  "year": 1941,
+  "summary": "Mrs. Mallard leads her ducklings through Boston while police officers stop traffic to help.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Blueberries for Sal",
+  "author": "Robert McCloskey",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "bears",
+   "nature",
+   "mistaken identity",
+   "family",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9787539148946",
+  "cover": "https://covers.openlibrary.org/b/id/11307420-M.jpg",
+  "year": 1948,
+  "summary": "Little Sal and a bear cub get mixed up on Blueberry Hill while their mothers pick berries.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Snowy Day",
+  "author": "Ezra Jack Keats",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "winter",
+   "wonder",
+   "city",
+   "firsts",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780613925013",
+  "cover": "https://covers.openlibrary.org/b/id/10134995-M.jpg",
+  "year": 1962,
+  "summary": "Peter explores his city after the first snow — making tracks, snow angels, and a snowball for his pocket.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Chicka Chicka Boom Boom",
+  "author": "Bill Martin",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "alphabet",
+   "letters",
+   "rhythm",
+   "ESL",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9781665913980",
+  "cover": "https://covers.openlibrary.org/b/id/1320266-M.jpg",
+  "year": 1989,
+  "summary": "All the letters race up the coconut tree — until they all come tumbling down.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Rainbow Fish",
+  "author": "Marcus Pfister",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "sharing",
+   "friendship",
+   "generosity",
+   "ocean",
+   "feelings"
+  ],
+  "rating": 0,
+  "isbn": "9781558585362",
+  "cover": "https://covers.openlibrary.org/b/isbn/9781558585362-M.jpg",
+  "year": 1992,
+  "summary": "The proudest fish in the sea learns that sharing his shimmering scales brings him true friendship.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Grouchy Ladybug",
+  "author": "Eric Carle",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "time",
+   "feelings",
+   "size",
+   "insects",
+   "manners"
+  ],
+  "rating": 0,
+  "isbn": "9780590130660",
+  "cover": "https://covers.openlibrary.org/b/id/51010-M.jpg",
+  "year": 1977,
+  "summary": "A bad-tempered ladybug challenges everyone she meets — and learns some manners as the clock ticks.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Very Busy Spider",
+  "author": "Eric Carle",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "spiders",
+   "farm animals",
+   "focus",
+   "repetition",
+   "sensory"
+  ],
+  "rating": 0,
+  "isbn": "9780399256011",
+  "cover": "https://covers.openlibrary.org/b/id/1199659-M.jpg",
+  "year": 1984,
+  "summary": "A focused spider spins her web while farm animals try to distract her — with a touch-and-feel thread.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Papa, Please Get the Moon for Me",
+  "author": "Eric Carle",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "moon",
+   "family",
+   "fold-out pages",
+   "wonder",
+   "phases"
+  ],
+  "rating": 0,
+  "isbn": "9788416126651",
+  "cover": "https://covers.openlibrary.org/b/id/683740-M.jpg",
+  "year": 1986,
+  "summary": "Monica's father brings down the moon — until it's too big to hold — in fold-out pages that show the moon's phases.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Guess How Much I Love You",
+  "author": "Sam McBratney",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "love",
+   "family",
+   "bedtime",
+   "measuring",
+   "tenderness"
+  ],
+  "rating": 0,
+  "isbn": "9780760713747",
+  "cover": "https://covers.openlibrary.org/b/id/13282906-M.jpg",
+  "year": 1994,
+  "summary": "Little Nutbrown Hare and Big Nutbrown Hare try to measure their love — and it stretches all the way to the moon and back.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Kissing Hand",
+  "author": "Audrey Penn",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "separation",
+   "first day",
+   "comfort",
+   "family",
+   "school"
+  ],
+  "rating": 0,
+  "isbn": "9780439437493",
+  "cover": "https://covers.openlibrary.org/b/id/673400-M.jpg",
+  "year": 1993,
+  "summary": "Mama Raccoon gives Chester a kiss on his palm to carry her love to school on his first night away.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "If You Give a Mouse a Cookie",
+  "author": "Laura Numeroff",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "cause and effect",
+   "sequencing",
+   "circular story",
+   "mouse",
+   "humor"
+  ],
+  "rating": 0,
+  "isbn": "9780694005895",
+  "cover": "https://covers.openlibrary.org/b/id/50977-M.jpg",
+  "year": 1985,
+  "summary": "One cookie leads to milk, to a napkin, to a haircut — and right back to another cookie in this circular favorite.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "If You Give a Pig a Pancake",
+  "author": "Laura Numeroff",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "cause and effect",
+   "sequencing",
+   "pig",
+   "humor",
+   "prediction"
+  ],
+  "rating": 0,
+  "isbn": "9780439086332",
+  "cover": "https://covers.openlibrary.org/b/id/51172-M.jpg",
+  "year": 1998,
+  "summary": "One pancake sends a pig through syrup, baths, and tap shoes in a delightfully silly chain of events.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Click, Clack, Moo: Cows That Type",
+  "author": "Doreen Cronin",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "negotiation",
+   "letters",
+   "farm",
+   "humor",
+   "trickster"
+  ],
+  "rating": 0,
+  "isbn": "9781847383624",
+  "cover": "https://covers.openlibrary.org/b/id/5725264-M.jpg",
+  "year": 1900,
+  "summary": "Farmer Brown's cows discover a typewriter and start negotiating — and the duck has demands of his own.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Giggle, Giggle, Quack",
+  "author": "Doreen Cronin",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "farm",
+   "humor",
+   "trickster",
+   "sequencing",
+   "ducks"
+  ],
+  "rating": 0,
+  "isbn": "9781442460942",
+  "cover": "https://covers.openlibrary.org/b/id/479216-M.jpg",
+  "year": 2002,
+  "summary": "While Farmer Brown is on vacation, Duck's notes to the babysitter turn the barnyard upside down.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "No, David!",
+  "author": "David Shannon",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "behavior",
+   "love",
+   "rules",
+   "feelings",
+   "humor"
+  ],
+  "rating": 0,
+  "isbn": "9781536441536",
+  "cover": "https://covers.openlibrary.org/b/id/2269809-M.jpg",
+  "year": 1998,
+  "summary": "David breaks every rule in the house — and is loved anyway in the end.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "David Goes to School",
+  "author": "David Shannon",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "school",
+   "rules",
+   "behavior",
+   "humor",
+   "classroom"
+  ],
+  "rating": 0,
+  "isbn": "9780590480871",
+  "cover": "https://covers.openlibrary.org/b/id/384513-M.jpg",
+  "year": 1999,
+  "summary": "David tries the teacher's patience all day long — and learns the classroom rules one Oops at a time.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "A Bad Case of Stripes",
+  "author": "David Shannon",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "identity",
+   "peer pressure",
+   "individuality",
+   "feelings",
+   "humor"
+  ],
+  "rating": 0,
+  "isbn": "9780606257770",
+  "cover": "https://covers.openlibrary.org/b/id/385807-M.jpg",
+  "year": 1998,
+  "summary": "Camilla turns striped, spotty, and crazy-patterned until she learns to stop hiding what she really likes.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Stellaluna",
+  "author": "Janell Cannon",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "bats",
+   "belonging",
+   "differences",
+   "friendship",
+   "identity"
+  ],
+  "rating": 0,
+  "isbn": "9780590483780",
+  "cover": "https://covers.openlibrary.org/b/id/11026591-M.jpg",
+  "year": 1990,
+  "summary": "A baby bat raised by birds learns to fly like a bird — until she finds out what bats actually do.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Chrysanthemum",
+  "author": "Kevin Henkes",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "names",
+   "teasing",
+   "kindness",
+   "self-esteem",
+   "school"
+  ],
+  "rating": 0,
+  "isbn": "9782070548743",
+  "cover": "https://covers.openlibrary.org/b/id/6712201-M.jpg",
+  "year": 1991,
+  "summary": "Chrysanthemum loves her name until classmates tease her — then the music teacher proves names are precious.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Lilly's Purple Plastic Purse",
+  "author": "Kevin Henkes",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "feelings",
+   "school",
+   "forgiveness",
+   "teacher",
+   "self-control"
+  ],
+  "rating": 0,
+  "isbn": "9781632456670",
+  "cover": "https://covers.openlibrary.org/b/id/432406-M.jpg",
+  "year": 1996,
+  "summary": "Lilly loves school until her teacher confiscates her new purse — and she learns what sorry, and forgiveness, look like.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Owen",
+  "author": "Kevin Henkes",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "change",
+   "comfort",
+   "growing up",
+   "family",
+   "humor"
+  ],
+  "rating": 0,
+  "isbn": "9781579820053",
+  "cover": "https://covers.openlibrary.org/b/id/430764-M.jpg",
+  "year": 1993,
+  "summary": "Owen won't give up his beloved blanket — until his mother finds a solution everyone can live with.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Wemberly Worried",
+  "author": "Kevin Henkes",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "anxiety",
+   "school",
+   "friendship",
+   "feelings",
+   "courage"
+  ],
+  "rating": 0,
+  "isbn": "9780613645812",
+  "cover": "https://covers.openlibrary.org/b/id/432694-M.jpg",
+  "year": 2000,
+  "summary": "Wemberly worries about everything — especially the first day of school, where a friend changes everything.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Alexander and the Terrible, Horrible, No Good, Very Bad Day",
+  "author": "Judith Viorst",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "feelings",
+   "resilience",
+   "family",
+   "humor",
+   "bad day"
+  ],
+  "rating": 0,
+  "isbn": "9780881227321",
+  "cover": "https://covers.openlibrary.org/b/id/433572-M.jpg",
+  "year": 1972,
+  "summary": "Everything goes wrong for Alexander from waking up with gum in his hair to dinner with lima beans.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Giving Tree",
+  "author": "Shel Silverstein",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "giving",
+   "love",
+   "nature",
+   "friendship",
+   "philosophy"
+  ],
+  "rating": 0,
+  "isbn": "9784784101481",
+  "cover": "https://covers.openlibrary.org/b/id/655727-M.jpg",
+  "year": 1963,
+  "summary": "A tree gives a boy everything she has across a lifetime — a quiet book about love and giving.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Where the Sidewalk Ends",
+  "author": "Shel Silverstein",
+  "age": "6–8",
+  "lang": "English",
+  "tags": [
+   "poetry",
+   "humor",
+   "imagination",
+   "rhyme",
+   "anthology"
+  ],
+  "rating": 0,
+  "isbn": "9780060256401",
+  "cover": "https://covers.openlibrary.org/b/id/2270510-M.jpg",
+  "year": 1974,
+  "summary": "Silverstein's poems and drawings — silly, tender, and endlessly quotable for read-alouds.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Sylvester and the Magic Pebble",
+  "author": "William Steig",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "wishes",
+   "family",
+   "loss",
+   "patience",
+   "donkeys"
+  ],
+  "rating": 0,
+  "isbn": "9780525623007",
+  "cover": "https://covers.openlibrary.org/b/id/12727145-M.jpg",
+  "year": 1969,
+  "summary": "Sylvester's wish on a magic pebble turns him into a rock — and only his parents' love can undo it.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Doctor De Soto",
+  "author": "William Steig",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "cleverness",
+   "kindness",
+   "problem-solving",
+   "animals",
+   "suspense"
+  ],
+  "rating": 0,
+  "isbn": "9780788202490",
+  "cover": "https://covers.openlibrary.org/b/id/6303135-M.jpg",
+  "year": 1982,
+  "summary": "A mouse dentist and his wife treat a fox with a toothache — while deciding whether to become dinner.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Madeline",
+  "author": "Ludwig Bemelmans",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "France",
+   "courage",
+   "school",
+   "rhythm",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780140564396",
+  "cover": "https://covers.openlibrary.org/b/isbn/9780140564396-M.jpg",
+  "year": 1920,
+  "summary": "'In an old house in Paris covered with vines,' the smallest and bravest of twelve girls wins everyone's heart.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Curious George",
+  "author": "H. A. Rey",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "curiosity",
+   "monkeys",
+   "mischief",
+   "classic",
+   "adventure"
+  ],
+  "rating": 0,
+  "isbn": "9784001151473",
+  "cover": "https://covers.openlibrary.org/b/id/6482322-M.jpg",
+  "year": 1941,
+  "summary": "A curious little monkey is brought from Africa to the city — and curiosity gets him into (and out of) trouble.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Clifford the Big Red Dog",
+  "author": "Norman Bridwell",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "dogs",
+   "size",
+   "friendship",
+   "series",
+   "humor"
+  ],
+  "rating": 0,
+  "isbn": "9780590080286",
+  "cover": "https://covers.openlibrary.org/b/id/383686-M.jpg",
+  "year": 1963,
+  "summary": "Emily Elizabeth's dog started small — and grew bigger than her house — in the first of a beloved series.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Amelia Bedelia",
+  "author": "Peggy Parish",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "idioms",
+   "literal language",
+   "humor",
+   "wordplay",
+   "ESL"
+  ],
+  "rating": 0,
+  "isbn": "9780590607636",
+  "cover": "https://covers.openlibrary.org/b/id/33823-M.jpg",
+  "year": 1963,
+  "summary": "The literal-minded housekeeper 'dusts' with powder and 'dresses' the chicken — perfect for teaching idioms.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Frog and Toad Are Friends",
+  "author": "Arnold Lobel",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "friendship",
+   "kindness",
+   "early chapter",
+   "seasons",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780140315646",
+  "cover": "https://covers.openlibrary.org/b/id/11303047-M.jpg",
+  "year": 1920,
+  "summary": "Five gentle stories of two friends who write letters, look for buttons, and take care of each other.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Mitten",
+  "author": "Jan Brett",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "winter",
+   "cumulative tale",
+   "animals",
+   "folk tale",
+   "retelling"
+  ],
+  "rating": 0,
+  "isbn": "9780590440158",
+  "cover": "https://covers.openlibrary.org/b/id/259482-M.jpg",
+  "year": 1989,
+  "summary": "One by one, animals squeeze into a boy's lost white mitten in Jan Brett's snowy Ukrainian folk tale.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Goldilocks and the Three Bears",
+  "author": "James Marshall",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "fairy tale",
+   "humor",
+   "rules",
+   "bears",
+   "Caldecott"
+  ],
+  "rating": 0,
+  "isbn": "9780006637509",
+  "cover": "https://covers.openlibrary.org/b/id/4126574-M.jpg",
+  "year": 1988,
+  "summary": "James Marshall's Caldecott-Honor retelling adds dry humor to the porridge, chair, and bed catastrophe.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The True Story of the 3 Little Pigs!",
+  "author": "Jon Scieszka",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "point of view",
+   "fairy tale",
+   "humor",
+   "perspective",
+   "wolf"
+  ],
+  "rating": 0,
+  "isbn": "9782092224083",
+  "cover": "https://covers.openlibrary.org/b/id/3083625-M.jpg",
+  "year": 1989,
+  "summary": "Alexander T. Wolf insists he was framed — a hilarious lesson in point of view.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Strega Nona",
+  "author": "Tomie dePaola",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "Italy",
+   "magic",
+   "obedience",
+   "folk tale",
+   "consequences"
+  ],
+  "rating": 0,
+  "isbn": "9780606022828",
+  "cover": "https://covers.openlibrary.org/b/id/4482016-M.jpg",
+  "year": 1934,
+  "summary": "Big Anthony ignores Strega Nona's rule about the magic pasta pot and floods the town with noodles.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Cloudy with a Chance of Meatballs",
+  "author": "Judi Barrett",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "weather",
+   "food",
+   "fantasy",
+   "humor",
+   "tall tale"
+  ],
+  "rating": 0,
+  "isbn": "9780676315844",
+  "cover": "https://covers.openlibrary.org/b/id/433530-M.jpg",
+  "year": 1978,
+  "summary": "In the town of Chewandswallow, meals fall from the sky — until the weather takes a turn for the worse.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Polar Express",
+  "author": "Chris Van Allsburg",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "Christmas",
+   "belief",
+   "winter",
+   "wonder",
+   "trains"
+  ],
+  "rating": 0,
+  "isbn": "9780395492819",
+  "cover": "https://covers.openlibrary.org/b/id/394670-M.jpg",
+  "year": 1985,
+  "summary": "A boy boards a mysterious train to the North Pole and receives the first gift of Christmas.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Jumanji",
+  "author": "Chris Van Allsburg",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "adventure",
+   "games",
+   "imagination",
+   "suspense",
+   "Caldecott"
+  ],
+  "rating": 0,
+  "isbn": "9780395756904",
+  "cover": "https://covers.openlibrary.org/b/id/255573-M.jpg",
+  "year": 1981,
+  "summary": "The Budwing game board unleashes real lions, monkeys, and monsoons until the game is finally won.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Tuesday",
+  "author": "David Wiesner",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "wordless",
+   "frogs",
+   "night",
+   "humor",
+   "imagination"
+  ],
+  "rating": 0,
+  "isbn": "9780780784352",
+  "cover": "https://covers.openlibrary.org/b/id/255993-M.jpg",
+  "year": 1987,
+  "summary": "At 8 p.m. on a Tuesday, frogs on lily pads rise into the night sky — a nearly wordless dream.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Knuffle Bunny: A Cautionary Tale",
+  "author": "Mo Willems",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "city",
+   "family",
+   "lost toy",
+   "talking",
+   "feelings"
+  ],
+  "rating": 0,
+  "isbn": "9780439801980",
+  "cover": "https://covers.openlibrary.org/b/id/2815321-M.jpg",
+  "year": 2004,
+  "summary": "Trixie loses Knuffle Bunny on the way to the laundromat and has a lot to say before she can say it.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Don't Let the Pigeon Drive the Bus!",
+  "author": "Mo Willems",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "persuasion",
+   "humor",
+   "participation",
+   "feelings",
+   "bus"
+  ],
+  "rating": 0,
+  "isbn": "9788418762581",
+  "cover": "https://covers.openlibrary.org/b/id/544664-M.jpg",
+  "year": 2003,
+  "summary": "The pigeon begs, bargains, and tantrums — while the audience shouts 'No!' on every page.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "There Is a Bird on Your Head!",
+  "author": "Mo Willems",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "friendship",
+   "humor",
+   "patience",
+   "problem-solving",
+   "easy reader"
+  ],
+  "rating": 0,
+  "isbn": "9787544807289",
+  "cover": "https://covers.openlibrary.org/b/id/6667988-M.jpg",
+  "year": 2007,
+  "summary": "Gerald the elephant has a bird on his head — then a nest, then eggs — in an Elephant & Piggie easy reader.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Tale of Peter Rabbit",
+  "author": "Beatrix Potter",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "rabbits",
+   "rules",
+   "adventure",
+   "garden",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780241513729",
+  "cover": "https://covers.openlibrary.org/b/id/2557658-M.jpg",
+  "year": 1920,
+  "summary": "Naughty Peter sneaks into Mr. McGregor's garden and barely escapes without his jacket — or his appetite.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Velveteen Rabbit",
+  "author": "Margery Williams",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "love",
+   "toys",
+   "imagination",
+   "bedtime",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9781720000297",
+  "cover": "https://covers.openlibrary.org/b/id/11738076-M.jpg",
+  "year": 1900,
+  "summary": "A toy rabbit becomes real through a child's love in this tender classic about what it means to be real.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Stone Soup",
+  "author": "Jon J Muth",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "sharing",
+   "community",
+   "folk tale",
+   "generosity",
+   "China"
+  ],
+  "rating": 0,
+  "isbn": "9780545353946",
+  "cover": "https://covers.openlibrary.org/b/id/277258-M.jpg",
+  "year": 2003,
+  "summary": "Three monks teach a wary village that sharing one stone's worth of ingredients feeds everyone.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Name Jar",
+  "author": "Yangsook Choi",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "immigration",
+   "names",
+   "identity",
+   "friendship",
+   "new kid"
+  ],
+  "rating": 0,
+  "isbn": "9780440417996",
+  "cover": "https://covers.openlibrary.org/b/id/233643-M.jpg",
+  "year": 2001,
+  "summary": "Unhei, new from Korea, considers picking an American name — until her classmates discover the beauty of her own.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Last Stop on Market Street",
+  "author": "Matt de la Pena",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "city",
+   "gratitude",
+   "diversity",
+   "grandmother",
+   "perspective"
+  ],
+  "rating": 0,
+  "isbn": "9788484705499",
+  "cover": "https://covers.openlibrary.org/b/id/7421075-M.jpg",
+  "year": 2015,
+  "summary": "CJ rides the bus with his nana, who shows him how to find beauty on every block of their city.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Day the Crayons Quit",
+  "author": "Drew Daywalt",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "colors",
+   "voice",
+   "letters",
+   "humor",
+   "persuasion"
+  ],
+  "rating": 0,
+  "isbn": "9788494154416",
+  "cover": "https://covers.openlibrary.org/b/id/8314152-M.jpg",
+  "year": 2013,
+  "summary": "Duncan's crayons write letters of protest — and he learns to color outside everyone's expectations.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Dragons Love Tacos",
+  "author": "Adam Rubin",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "dragons",
+   "tacos",
+   "humor",
+   "parties",
+   "cause and effect"
+  ],
+  "rating": 0,
+  "isbn": "9786051734156",
+  "cover": "https://covers.openlibrary.org/b/id/8085856-M.jpg",
+  "year": 2012,
+  "summary": "Dragons love tacos, but spicy salsa is a disaster — a laugh-out-loud guide to hosting a dragon party.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Book with No Pictures",
+  "author": "B. J. Novak",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "participation",
+   "humor",
+   "read-aloud",
+   "nonsense",
+   "voice"
+  ],
+  "rating": 0,
+  "isbn": "9780141361796",
+  "cover": "https://covers.openlibrary.org/b/id/7306621-M.jpg",
+  "year": 2001,
+  "summary": "This book makes the reader say ridiculous things out loud — and kids beg for it every time.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Rosie Revere, Engineer",
+  "author": "Andrea Beaty",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "STEM",
+   "persistence",
+   "inventing",
+   "girls",
+   "rhyme"
+  ],
+  "rating": 0,
+  "isbn": "9781419708459",
+  "cover": "https://covers.openlibrary.org/b/id/14380180-M.jpg",
+  "year": 2013,
+  "summary": "Rosie builds gadgets in secret until she learns that a first flop is a perfect first step.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Ada Twist, Scientist",
+  "author": "Andrea Beaty",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "STEM",
+   "curiosity",
+   "questions",
+   "girls",
+   "rhyme"
+  ],
+  "rating": 0,
+  "isbn": "9781644730348",
+  "cover": "https://covers.openlibrary.org/b/id/14304005-M.jpg",
+  "year": 2016,
+  "summary": "Ada's questions — why, what, how, and when — turn her house upside down in the name of science.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Giraffes Can't Dance",
+  "author": "Giles Andreae",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "confidence",
+   "dance",
+   "differences",
+   "courage",
+   "rhyme"
+  ],
+  "rating": 0,
+  "isbn": "9781843620693",
+  "cover": "https://covers.openlibrary.org/b/id/276948-M.jpg",
+  "year": 1999,
+  "summary": "Gerald the giraffe believes he can't dance — until a cricket helps him find his own music.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Room on the Broom",
+  "author": "Julia Donaldson",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "witches",
+   "teamwork",
+   "kindness",
+   "rhyme",
+   "Halloween"
+  ],
+  "rating": 0,
+  "isbn": "9781529031157",
+  "cover": "https://covers.openlibrary.org/b/id/10839950-M.jpg",
+  "year": 2001,
+  "summary": "A kind witch keeps making room on her broom for helpful animals — which pays off when a dragon appears.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Gruffalo",
+  "author": "Julia Donaldson",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "trickster",
+   "mouse",
+   "rhyme",
+   "courage",
+   "forest"
+  ],
+  "rating": 0,
+  "isbn": "9781509815128",
+  "cover": "https://covers.openlibrary.org/b/id/8561698-M.jpg",
+  "year": 1999,
+  "summary": "A clever mouse invents a monster to scare off predators — and then meets the monster for real.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Each Peach Pear Plum",
+  "author": "Janet Ahlberg",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "nursery rhymes",
+   "I spy",
+   "rhyme",
+   "observation",
+   "interactive"
+  ],
+  "rating": 0,
+  "isbn": "9780722653357",
+  "cover": "https://covers.openlibrary.org/b/id/5375131-M.jpg",
+  "year": 1978,
+  "summary": "An I-spy rhyme hides Mother Hubbard, the Three Bears, and more in every peep.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "We're Going on a Bear Hunt",
+  "author": "Michael Rosen",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "repetition",
+   "prepositions",
+   "adventure",
+   "participation",
+   "onomatopoeia"
+  ],
+  "rating": 0,
+  "isbn": "9780689853494",
+  "cover": "https://covers.openlibrary.org/b/isbn/9780689853494-M.jpg",
+  "year": 1975,
+  "summary": "A family swishes through grass, splashes through rivers, and tiptoes into a cave — and runs all the way home.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Dear Zoo",
+  "author": "Rod Campbell",
+  "age": "0–2",
+  "lang": "English",
+  "tags": [
+   "zoo",
+   "lift the flap",
+   "animals",
+   "interactive",
+   "toddler"
+  ],
+  "rating": 0,
+  "isbn": "9781529074932",
+  "cover": "https://covers.openlibrary.org/b/id/10577107-M.jpg",
+  "year": 1982,
+  "summary": "Lift the flaps to see the animals the zoo keeps sending — until the perfect pet arrives.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Owl Babies",
+  "author": "Martin Waddell",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "separation",
+   "owls",
+   "comfort",
+   "waiting",
+   "family"
+  ],
+  "rating": 0,
+  "isbn": "9780882721378",
+  "cover": "https://covers.openlibrary.org/b/id/799318-M.jpg",
+  "year": 1975,
+  "summary": "Three owl babies wait on a branch for their mother, learning she always comes back.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Press Here",
+  "author": "Herve Tullet",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "interactive",
+   "colors",
+   "cause and effect",
+   "counting",
+   "participation"
+  ],
+  "rating": 0,
+  "isbn": "9780811879545",
+  "cover": "https://covers.openlibrary.org/b/id/6934884-M.jpg",
+  "year": 2011,
+  "summary": "Press the yellow dot, shake the page, and watch the dots multiply in this brilliant interactive book.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Not a Box",
+  "author": "Antoinette Portis",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "imagination",
+   "play",
+   "creativity",
+   "minimalist",
+   "rabbits"
+  ],
+  "rating": 0,
+  "isbn": "9780061123238",
+  "cover": "https://covers.openlibrary.org/b/id/45783-M.jpg",
+  "year": 2006,
+  "summary": "A rabbit insists an empty box is not a box — it's a rocket ship, a mountain, a robot.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Invisible String",
+  "author": "Patrice Karst",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "separation",
+   "comfort",
+   "love",
+   "feelings",
+   "connection"
+  ],
+  "rating": 0,
+  "isbn": "9780875167343",
+  "cover": "https://covers.openlibrary.org/b/id/7333590-M.jpg",
+  "year": 2000,
+  "summary": "A mother explains that an invisible string of love connects her to her children even when they're apart.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Have You Filled a Bucket Today?",
+  "author": "Carol McCloud",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "kindness",
+   "feelings",
+   "character",
+   "community",
+   "SEL"
+  ],
+  "rating": 0,
+  "isbn": "9781933916163",
+  "cover": "https://covers.openlibrary.org/b/id/743538-M.jpg",
+  "year": 2006,
+  "summary": "Everyone carries an invisible bucket — and kind words fill it in this classroom SEL staple.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Enemy Pie",
+  "author": "Derek Munson",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "friendship",
+   "kindness",
+   "perspective",
+   "summer",
+   "problem-solving"
+  ],
+  "rating": 0,
+  "isbn": "9780811827782",
+  "cover": "https://covers.openlibrary.org/b/id/10509891-M.jpg",
+  "year": 2000,
+  "summary": "Dad's secret recipe for getting rid of an enemy has one requirement: spend a whole day playing with him first.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Swimmy",
+  "author": "Leo Lionni",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "teamwork",
+   "ocean",
+   "courage",
+   "cooperation",
+   "cleverness"
+  ],
+  "rating": 0,
+  "isbn": "9781783441754",
+  "cover": "https://covers.openlibrary.org/b/id/5017594-M.jpg",
+  "year": 1963,
+  "summary": "The one small fish who survived teaches the school to swim together like one giant fish.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Frederick",
+  "author": "Leo Lionni",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "poetry",
+   "differences",
+   "contribution",
+   "mice",
+   "seasons"
+  ],
+  "rating": 0,
+  "isbn": "9782211069144",
+  "cover": "https://covers.openlibrary.org/b/id/254689-M.jpg",
+  "year": 1963,
+  "summary": "While the mice gather food for winter, Frederick gathers sunbeams, colors, and words.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Runaway Bunny",
+  "author": "Margaret Wise Brown",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "love",
+   "comfort",
+   "imagination",
+   "chase",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780007142200",
+  "cover": "https://covers.openlibrary.org/b/id/8743590-M.jpg",
+  "year": 1942,
+  "summary": "A little bunny imagines running away, and his mother imagines finding him — every single time.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Good Night, Gorilla",
+  "author": "Peggy Rathmann",
+  "age": "0–2",
+  "lang": "English",
+  "tags": [
+   "zoo",
+   "wordless",
+   "bedtime",
+   "humor",
+   "gorilla"
+  ],
+  "rating": 0,
+  "isbn": "9780434967773",
+  "cover": "https://covers.openlibrary.org/b/id/10959581-M.jpg",
+  "year": 1994,
+  "summary": "The zookeeper says goodnight — but the gorilla has quietly unlocked every cage behind him.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Officer Buckle and Gloria",
+  "author": "Peggy Rathmann",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "safety",
+   "dogs",
+   "humor",
+   "partnership",
+   "Caldecott"
+  ],
+  "rating": 0,
+  "isbn": "9788493991234",
+  "cover": "https://covers.openlibrary.org/b/id/259549-M.jpg",
+  "year": 1995,
+  "summary": "Officer Buckle's safety speeches are dull — until the police dog Gloria starts acting them out behind him.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Owl Moon",
+  "author": "Jane Yolen",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "winter",
+   "patience",
+   "father",
+   "nature",
+   "quiet"
+  ],
+  "rating": 0,
+  "isbn": "9787533258634",
+  "cover": "https://covers.openlibrary.org/b/id/259420-M.jpg",
+  "year": 1987,
+  "summary": "A father and child go owling through the winter night in this quiet, luminous Caldecott winner.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Miss Rumphius",
+  "author": "Barbara Cooney",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "beauty",
+   "legacy",
+   "travel",
+   "purpose",
+   "flowers"
+  ],
+  "rating": 0,
+  "isbn": "9780670868315",
+  "cover": "https://covers.openlibrary.org/b/id/106372-M.jpg",
+  "year": 1982,
+  "summary": "Alice Rumphius travels the world and plants lupines — making the world more beautiful is her life's third task.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Little House",
+  "author": "Virginia Lee Burton",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "change",
+   "city",
+   "countryside",
+   "time",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780613298032",
+  "cover": "https://covers.openlibrary.org/b/id/8772064-M.jpg",
+  "year": 1942,
+  "summary": "A happy country house watches the city grow up around her until she finds her way home.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Mike Mulligan and His Steam Shovel",
+  "author": "Virginia Lee Burton",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "machines",
+   "perseverance",
+   "work",
+   "steam shovel",
+   "classic"
+  ],
+  "rating": 0,
+  "isbn": "9780395259399",
+  "cover": "https://covers.openlibrary.org/b/id/1196476-M.jpg",
+  "year": 1939,
+  "summary": "Mike and Mary Anne race to dig a town cellar in one day — and find a new job they were made for.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Story of Ferdinand",
+  "author": "Munro Leaf",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "individuality",
+   "peace",
+   "bulls",
+   "Spain",
+   "be yourself"
+  ],
+  "rating": 0,
+  "isbn": "9780448456942",
+  "cover": "https://covers.openlibrary.org/b/id/6716679-M.jpg",
+  "year": 1936,
+  "summary": "Ferdinand the bull would rather smell flowers than fight — a gentle classic about being yourself.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Pete the Cat: I Love My White Shoes",
+  "author": "Eric Litwin",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "colors",
+   "resilience",
+   "song",
+   "shoes",
+   "feelings"
+  ],
+  "rating": 0,
+  "isbn": "9781934216514",
+  "cover": "https://covers.openlibrary.org/b/id/6767307-M.jpg",
+  "year": 2008,
+  "summary": "Pete steps in strawberries, blueberries, and mud — and keeps walking along, singing his song.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Pout-Pout Fish",
+  "author": "Deborah Diesen",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "feelings",
+   "ocean",
+   "optimism",
+   "repetition",
+   "friendship"
+  ],
+  "rating": 0,
+  "isbn": "9780545201230",
+  "cover": "https://covers.openlibrary.org/b/id/10527538-M.jpg",
+  "year": 2008,
+  "summary": "Mr. Fish spreads the dreary-wearies until a surprising kiss turns his pout upside down.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Llama Llama Red Pajama",
+  "author": "Anna Dewdney",
+  "age": "2–4",
+  "lang": "English",
+  "tags": [
+   "bedtime",
+   "feelings",
+   "family",
+   "patience",
+   "rhyme"
+  ],
+  "rating": 0,
+  "isbn": "9780451480637",
+  "cover": "https://covers.openlibrary.org/b/id/6532260-M.jpg",
+  "year": 2005,
+  "summary": "Llama Llama's bedtime drama — Mama is always coming, even when she's busy downstairs.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Fancy Nancy",
+  "author": "Jane O'Connor",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "vocabulary",
+   "family",
+   "style",
+   "wordplay",
+   "ESL"
+  ],
+  "rating": 0,
+  "isbn": "9780060542092",
+  "cover": "https://covers.openlibrary.org/b/isbn/9780060542092-M.jpg",
+  "year": 2007,
+  "summary": "Nancy loves everything fancy — and teaches her perfectly plain family some fabulous vocabulary.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Diary of a Worm",
+  "author": "Doreen Cronin",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "diary",
+   "worms",
+   "humor",
+   "perspective",
+   "science"
+  ],
+  "rating": 0,
+  "isbn": "9780545450096",
+  "cover": "https://covers.openlibrary.org/b/id/1937663-M.jpg",
+  "year": 2003,
+  "summary": "A young worm records school, homework, and hopscotch hazards in this funny diarist's-eye view of life underground.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "A Chair for My Mother",
+  "author": "Vera B. Williams",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "family",
+   "saving",
+   "community",
+   "resilience",
+   "perseverance"
+  ],
+  "rating": 0,
+  "isbn": "9780676307269",
+  "cover": "https://covers.openlibrary.org/b/id/5407882-M.jpg",
+  "year": 1982,
+  "summary": "After a fire, a girl, her mother, and her grandmother save coins in a jar for one comfortable chair.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Grandfather's Journey",
+  "author": "Allen Say",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "immigration",
+   "Japan",
+   "homesickness",
+   "family history",
+   "identity"
+  ],
+  "rating": 0,
+  "isbn": "9780547076805",
+  "cover": "https://covers.openlibrary.org/b/id/256037-M.jpg",
+  "year": 1993,
+  "summary": "Allen Say's grandfather loves two countries and is homesick for one whenever he is in the other.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Lon Po Po: A Red-Riding Hood Story from China",
+  "author": "Ed Young",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "China",
+   "folk tale",
+   "wolves",
+   "cleverness",
+   "compare versions"
+  ],
+  "rating": 0,
+  "isbn": "9780399216190",
+  "cover": "https://covers.openlibrary.org/b/id/259437-M.jpg",
+  "year": 1988,
+  "summary": "Three sisters outwit a wolf posing as their grandmother in this dark, gorgeous Chinese Caldecott winner.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Seven Blind Mice",
+  "author": "Ed Young",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "perspective",
+   "fable",
+   "wisdom",
+   "colors",
+   "days of the week"
+  ],
+  "rating": 0,
+  "isbn": "9781442067486",
+  "cover": "https://covers.openlibrary.org/b/id/259513-M.jpg",
+  "year": 1992,
+  "summary": "Seven blind mice each feel one part of the elephant — until the seventh mouse understands the whole.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Empty Pot",
+  "author": "Demi",
+  "age": "5–7",
+  "lang": "English",
+  "tags": [
+   "honesty",
+   "China",
+   "courage",
+   "integrity",
+   "folk tale"
+  ],
+  "rating": 0,
+  "isbn": "9781427260161",
+  "cover": "https://covers.openlibrary.org/b/id/1316265-M.jpg",
+  "year": 1990,
+  "summary": "Ping brings only an empty pot to the emperor — and his honesty wins the kingdom.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "A New Year's Reunion",
+  "author": "Yu Liqiong",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "Chinese New Year",
+   "family",
+   "reunion",
+   "tradition",
+   "China"
+  ],
+  "rating": 0,
+  "isbn": "9789861612478",
+  "cover": "https://covers.openlibrary.org/b/id/12913628-M.jpg",
+  "year": 2008,
+  "summary": "Maomao's papa comes home for Chinese New Year, and the holiday is sweeter for the days of missing him.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Bringing in the New Year",
+  "author": "Grace Lin",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "Chinese New Year",
+   "tradition",
+   "family",
+   "celebration",
+   "culture"
+  ],
+  "rating": 0,
+  "isbn": "9780375866050",
+  "cover": "https://covers.openlibrary.org/b/id/2411599-M.jpg",
+  "year": 2008,
+  "summary": "A Chinese-American family sweeps out the old year, eats dumplings, and welcomes the dragon parade.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "The Ugly Vegetables",
+  "author": "Grace Lin",
+  "age": "4–6",
+  "lang": "English",
+  "tags": [
+   "gardens",
+   "community",
+   "Chinese culture",
+   "vegetables",
+   "acceptance"
+  ],
+  "rating": 0,
+  "isbn": "9780545300377",
+  "cover": "https://covers.openlibrary.org/b/id/1636504-M.jpg",
+  "year": 1999,
+  "summary": "A girl's garden grows odd, lumpy vegetables — until neighbors discover how wonderful they smell in soup.",
+  "notes": "",
+  "starter": true
+ },
+ {
+  "title": "Round Is a Mooncake",
+  "author": "Roseanne Thong",
+  "age": "3–5",
+  "lang": "English",
+  "tags": [
+   "shapes",
+   "rhyme",
+   "culture",
+   "counting",
+   "ESL"
+  ],
+  "rating": 0,
+  "isbn": "9780439318327",
+  "cover": "https://covers.openlibrary.org/b/id/600331-M.jpg",
+  "year": 2000,
+  "summary": "Everyday objects become round things, square things, and hexagons in this gently rhyming concept book.",
+  "notes": "",
+  "starter": true
+ }
+];
+</script>
+<script>
+const KEY = 'hannah-picture-books-v2';
+let books = [];
+try {
+  const stored = localStorage.getItem(KEY);
+  if (stored !== null) books = JSON.parse(stored);
+  else books = (typeof STARTER_BOOKS !== 'undefined') ? JSON.parse(JSON.stringify(STARTER_BOOKS)) : [];
+  // if the saved collection is empty (e.g., seeded before the starter books were embedded), restore the full starter set
+  if (books.length === 0 && typeof STARTER_BOOKS !== 'undefined' && STARTER_BOOKS.length) {
+    books = JSON.parse(JSON.stringify(STARTER_BOOKS));
+  }
+  localStorage.setItem(KEY, JSON.stringify(books));
+} catch(e) { books = (typeof STARTER_BOOKS !== 'undefined') ? JSON.parse(JSON.stringify(STARTER_BOOKS)) : []; }
+// migrate: single `lang` string -> `langs` array of all available languages
+books.forEach(b => {
+  if (!Array.isArray(b.langs)) b.langs = b.lang ? [b.lang] : (b.starter ? ['English'] : []);
+  delete b.lang;
+});
+// migrate: every book needs a unique id (starter books were seeded without one)
+const maxId = books.reduce((m, b) => Math.max(m, +b.id || 0), Date.now() - 1);
+let nextId = Math.max(maxId, Date.now()) + 1;
+books.forEach(b => { if (!b.id) b.id = nextId++; });
+localStorage.setItem(KEY, JSON.stringify(books));
+
+const grid = document.getElementById('grid'), empty = document.getElementById('empty'),
+      stats = document.getElementById('stats'), q = document.getElementById('q'),
+      fAge = document.getElementById('fAge'), fTag = document.getElementById('fTag'), fLang = document.getElementById('fLang'), fRating = document.getElementById('fRating'),
+      dlg = document.getElementById('dlg'), dlgTitle = document.getElementById('dlgTitle'), form = document.getElementById('bookForm');
+
+function save() { localStorage.setItem(KEY, JSON.stringify(books)); }
+function rateBook(id, n) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.rating = (b.rating === n) ? 0 : n;
+  save();
+  render();
+}
+function esc(s) { return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function allTags() {
+  const t = new Set();
+  books.forEach(b => (b.tags || []).forEach(x => t.add(x)));
+  return [...t].sort();
+}
+function rebuildTagFilter() {
+  const cur = fTag.value;
+  fTag.innerHTML = '<option value="">All keywords</option>' + allTags().map(t => `<option${t === cur ? ' selected' : ''}>${esc(t)}</option>`).join('');
+}
+function rebuildLangFilter() {
+  const counts = {};
+  books.forEach(b => new Set(b.langs || []).forEach(l => { if (l) counts[l] = (counts[l] || 0) + 1; }));
+  const cur = fLang.value;
+  fLang.innerHTML = '<option value="">All languages</option>' + Object.keys(counts).sort()
+    .map(l => `<option value="${esc(l)}"${l === cur ? ' selected' : ''}>${esc(l)} (${counts[l]})</option>`).join('');
+  if (fLang.selectedIndex === -1) fLang.value = '';
+}
+const LANG_PRESETS = ['English','Mandarin (Simplified)','Traditional Chinese','Spanish','Japanese','Korean','French','German','Vietnamese','Arabic','Hindi','Portuguese','Russian','Thai'];
+let langSel = new Set();
+function buildLangChips(selected) {
+  langSel = new Set(selected || []);
+  renderLangChips();
+}
+function ageBucket(a) {
+  const s = (a || '').trim();
+  if (['0–2', '2–5', '5–8', '8+', 'Adult'].includes(s)) return s;
+  if (/adult/i.test(s)) return 'Adult';
+  const nums = (s.match(/\d+/g) || []).map(Number);
+  if (!nums.length) return '';
+  const max = Math.max(...nums);
+  if (max <= 2) return '0–2';
+  if (max <= 5) return '2–5';
+  if (max <= 8) return '5–8';
+  return '8+';
+}
+function renderLangChips() {
+  const box = document.getElementById('langChips');
+  const all = [...new Set([...LANG_PRESETS, ...langSel])];
+  box.innerHTML = all.map(l => `<span class="lchip${langSel.has(l) ? ' on' : ''}" data-l="${esc(l)}">${esc(l)}</span>`).join('');
+  box.querySelectorAll('.lchip').forEach(ch => ch.addEventListener('click', () => {
+    const l = ch.dataset.l;
+    langSel.has(l) ? langSel.delete(l) : langSel.add(l);
+    renderLangChips();
+  }));
+}
+document.getElementById('langCustom').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const v = e.target.value.trim();
+    if (v) { langSel.add(v); e.target.value = ''; renderLangChips(); }
+  }
+});
+
+function coverHTML(b) {
+  if (b.cover) return `<img class="cover" src="${esc(b.cover)}" alt="Cover of ${esc(b.title)}" loading="lazy" onerror="this.outerHTML='<div class=\\'coverph\\'>${esc(b.title)}</div>'">`;
+  return `<div class="coverph">${esc(b.title)}</div>`;
+}
+
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const filtered = books.filter(b => {
+    if (fAge.value && ageBucket(b.age) !== fAge.value) return false;
+    if (fLang.value && !(b.langs || []).includes(fLang.value)) return false;
+    if (fTag.value && !(b.tags || []).includes(fTag.value)) return false;
+    if (fRating.value) {
+      const r = b.rating || 0;
+      if (fRating.value === '4+' && r < 4) return false;
+      else if (fRating.value === '3+' && r < 3) return false;
+      else if (fRating.value !== '4+' && fRating.value !== '3+' && r !== Number(fRating.value)) return false;
+    }
+    if (term) {
+      const hay = [b.title, b.author, b.illustrator, b.summary, b.notes, b.location, (b.tags || []).join(' '), (b.langs || []).join(' ')].join(' ').toLowerCase();
+      if (!hay.includes(term)) return false;
+    }
+    return true;
+  }).sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+
+  grid.innerHTML = filtered.map(b => `
+    <div class="book">
+      ${coverHTML(b)}
+      <div class="body">
+        <h3>${esc(b.title)}</h3>
+        <div class="author">${esc([b.author, b.illustrator ? 'ill. ' + b.illustrator : ''].filter(Boolean).join(' · '))}${b.year ? ' · ' + b.year : ''}</div>
+        <div class="age">${esc(b.age || '')}</div>
+        ${(b.langs && b.langs.length) ? `<div class="langs">Available in ${b.langs.length} language${b.langs.length === 1 ? '' : 's'}: ${esc(b.langs.join(', '))}</div>` : ''}
+        <div class="tags">${(b.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="summary">${esc(b.summary || '')}</div>
+        ${b.notes ? `<div class="mynote"><b>My note</b><br>${esc(b.notes)}</div>` : ''}
+        <div class="stars">${[1,2,3,4,5].map(n => `<button class="${n <= (b.rating || 0) ? 'rated' : 'unrated'}" title="Rate ${n} star${n === 1 ? '' : 's'}" onclick="rateBook(${b.id}, ${n})">${n <= (b.rating || 0) ? '★' : '☆'}</button>`).join('')}${b.location ? ' · ' + esc(b.location) : ''}</div>
+        <div class="actions"><button onclick="noteBook(${b.id})">Note</button><button onclick="editBook(${b.id})">Edit</button><button class="del" onclick="deleteBook(${b.id})">Delete</button></div>
+      </div>
+    </div>`).join('');
+
+  empty.hidden = filtered.length > 0;
+  stats.textContent = `${filtered.length} of ${books.length} books shown · ${allTags().length} keywords in use`;
+  rebuildTagFilter();
+  rebuildLangFilter();
+}
+
+function fillForm(b) {
+  document.getElementById('editId').value = b ? b.id : '';
+  document.getElementById('title').value = (b && b.title) || '';
+  document.getElementById('author').value = (b && b.author) || '';
+  document.getElementById('illustrator').value = (b && b.illustrator) || '';
+  document.getElementById('age').value = (b && b.age) || '';
+  buildLangChips(b ? (b.langs || []) : []);
+  document.getElementById('rating').value = (b && b.rating) || 0;
+  document.getElementById('cover').value = (b && b.cover) || '';
+  document.getElementById('tags').value = b ? (b.tags || []).join(', ') : '';
+  document.getElementById('summary').value = (b && b.summary) || '';
+  document.getElementById('notes').value = (b && b.notes) || '';
+  document.getElementById('location').value = (b && b.location) || '';
+}
+document.getElementById('addBtn').onclick = () => { fillForm(null); dlgTitle.textContent = 'Add a picture book'; dlg.showModal(); };
+document.getElementById('cancelBtn').onclick = () => dlg.close();
+window.editBook = id => { const b = books.find(x => x.id === id); if (b) { fillForm(b); dlgTitle.textContent = 'Edit book'; dlg.showModal(); } };
+window.noteBook = id => {
+  const b = books.find(x => x.id === id); if (!b) return;
+  const n = prompt(`My note for "${b.title}":`, b.notes || '');
+  if (n !== null) { b.notes = n.trim(); save(); render(); }
+};
+window.deleteBook = id => {
+  const b = books.find(x => x.id === id);
+  if (b && confirm(`Delete "${b.title}" from the collection?`)) { books = books.filter(x => x.id !== id); save(); render(); }
+};
+
+form.onsubmit = e => {
+  e.preventDefault();
+  const idRaw = document.getElementById('editId').value;
+  const data = {
+    title: document.getElementById('title').value.trim(),
+    author: document.getElementById('author').value.trim(),
+    illustrator: document.getElementById('illustrator').value.trim(),
+    age: document.getElementById('age').value,
+    langs: [...langSel],
+    rating: parseInt(document.getElementById('rating').value) || 0,
+    cover: document.getElementById('cover').value.trim(),
+    tags: document.getElementById('tags').value.split(',').map(s => s.trim()).filter(Boolean),
+    summary: document.getElementById('summary').value.trim(),
+    notes: document.getElementById('notes').value.trim(),
+    location: document.getElementById('location').value.trim()
+  };
+  if (!data.title) return;
+  if (idRaw) { const b = books.find(x => x.id === +idRaw); Object.assign(b, data); }
+  else books.push({ id: Date.now(), starter: false, ...data });
+  save(); render(); dlg.close();
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'picture-book-collection.json'; a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!Array.isArray(data)) throw 0;
+      const ids = new Set(books.map(b => b.id));
+      let added = 0;
+      data.forEach(b => {
+        if (!b || !b.title) return;
+        let id = b.id && !ids.has(b.id) ? b.id : Date.now() + Math.floor(Math.random() * 1e6);
+        while (ids.has(id)) id++;
+        ids.add(id); books.push({ ...b, id }); added++;
+      });
+      save(); render();
+      alert(`Imported ${added} book${added === 1 ? '' : 's'}. Total: ${books.length}.`);
+    } catch(err) { alert('That file does not look like a valid collection export.'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+};
+
+
+// ---------- Barcode scanning ----------
+const scanDlg = document.getElementById('scanDlg'), scanVideo = document.getElementById('scanVideo'),
+      scanStatus = document.getElementById('scanStatus'), scanResult = document.getElementById('scanResult');
+let scanStream = null, scanning = false, lastCode = null, foundBook = null;
+
+document.getElementById('scanBtn').onclick = () => { scanDlg.showModal(); startScan(); };
+document.getElementById('scanClose').onclick = () => { scanDlg.close(); stopScan(); };
+scanDlg.addEventListener('close', stopScan);
+document.getElementById('srDiscard').onclick = () => { scanResult.style.display = 'none'; scanning = true; scanLoop(); };
+document.getElementById('srUse').onclick = () => {
+  scanDlg.close(); stopScan();
+  fillForm(null);
+  if (foundBook) {
+    document.getElementById('title').value = foundBook.title || '';
+    document.getElementById('author').value = foundBook.author || '';
+    document.getElementById('cover').value = foundBook.cover || '';
+  }
+  dlgTitle.textContent = 'Add a picture book (scanned)';
+  dlg.showModal();
+};
+
+function stopScan() {
+  scanning = false;
+  if (scanStream) { scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
+}
+function scanError(msg) {
+  scanStatus.textContent = msg;
+}
+async function startScan() {
+  scanResult.style.display = 'none';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    scanError('Camera needs a secure page: host the site on https (e.g., GitHub Pages) or serve it locally, then scanning works. Until then, use "+ Add book".');
+    return;
+  }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    scanVideo.srcObject = scanStream;
+    await scanVideo.play();
+  } catch (e) { scanError('Camera access was blocked. Allow camera permission and try again.'); return; }
+  scanning = true;
+  if ('BarcodeDetector' in window) {
+    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+    scanLoop(detector);
+  } else {
+    loadZXing();
+  }
+}
+async function scanLoop(detector) {
+  while (scanning) {
+    try {
+      const codes = await detector.detect(scanVideo);
+      if (codes.length && codes[0].rawValue) { handleCode(codes[0].rawValue); return; }
+    } catch (e) { /* transient frame errors are fine */ }
+    await new Promise(r => setTimeout(r, 300));
+  }
+}
+function loadZXing() {
+  scanStatus.textContent = 'Loading scanner…';
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+  s.onload = () => {
+    scanStatus.textContent = 'Point your camera at the barcode.';
+    const reader = new ZXing.BrowserMultiFormatReader();
+    reader.decodeFromVideoDevice(null, scanVideo, (result) => {
+      if (scanning && result) { handleCode(result.getText()); }
+    });
+  };
+  s.onerror = () => scanError('Could not load the scanner (offline?). Type the ISBN under "+ Add book" instead.');
+  document.head.appendChild(s);
+}
+function toIsbn13(raw) {
+  const d = raw.replace(/[^0-9Xx]/g, '');
+  if (d.length === 13) return d;
+  if (d.length === 10) {
+    const core = '978' + d.slice(0, 9);
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += parseInt(core[i], 10) * (i % 2 ? 3 : 1);
+    return core + ((10 - (sum % 10)) % 10);
+  }
+  return null;
+}
+async function handleCode(raw) {
+  if (!scanning) return;
+  const isbn = toIsbn13(raw);
+  if (!isbn) return;
+  if (isbn === lastCode) return;
+  lastCode = isbn;
+  scanning = false;
+  scanStatus.textContent = 'Looking up ISBN ' + isbn + '…';
+  foundBook = await lookupBook(isbn);
+  if (foundBook) {
+    document.getElementById('srTitle').textContent = foundBook.title || 'Unknown title';
+    document.getElementById('srAuthor').textContent = foundBook.author || '';
+    document.getElementById('srMeta').textContent = 'ISBN ' + isbn + (foundBook.source ? ' · via ' + foundBook.source : '');
+    scanResult.style.display = 'block';
+  } else {
+    scanStatus.textContent = 'ISBN ' + isbn + ' was not found in the online catalogs. Use "+ Add book" and enter the details yourself.';
+    setTimeout(() => { lastCode = null; scanning = true; if ('BarcodeDetector' in window) startScan(); else startScan(); }, 2500);
+  }
+}
+async function lookupBook(isbn) {
+  // Open Library first (same source as the starter covers)…
+  try {
+    const r = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data');
+    const j = await r.json();
+    const rec = j['ISBN:' + isbn];
+    if (rec && rec.title) {
+      return { title: rec.title, author: (rec.authors && rec.authors[0] && rec.authors[0].name) || '',
+               cover: rec.cover ? rec.cover.medium : '', source: 'Open Library' };
+    }
+  } catch (e) { /* fall through */ }
+  // …then Google Books as backup.
+  try {
+    const r2 = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn);
+    const j2 = await r2.json();
+    if (j2.items && j2.items[0]) {
+      const v = j2.items[0].volumeInfo;
+      const thumb = v.imageLinks ? (v.imageLinks.thumbnail || '').replace('http://', 'https://') : '';
+      return { title: v.title || '', author: (v.authors && v.authors[0]) || '', cover: thumb, source: 'Google Books' };
+    }
+  } catch (e) { /* fall through */ }
+  return null;
+}
+
+q.addEventListener('input', () => {
+  if (q.value.trim() === '') { fAge.value = ''; fTag.value = ''; fLang.value = ''; fRating.value = ''; }
+  render();
+});
+[fAge, fTag, fLang, fRating].forEach(el => el.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>

@@ -121,6 +121,10 @@
   <form onsubmit="return false" style="padding:1rem 1.2rem 1.2rem">
     <video id="scanVideo" playsinline style="width:100%;border-radius:.5rem;background:#000;min-height:11rem"></video>
     <p id="scanStatus" style="font-size:.84rem;color:#6b655c;margin:.5rem 0">Point your camera at the book's barcode (the one starting with 978).</p>
+    <div style="display:flex;gap:.4rem;margin-top:.6rem">
+      <input id="manualIsbn" inputmode="numeric" placeholder="No barcode? Type the ISBN (10 or 13 digits)" style="flex:1">
+      <button type="button" class="save" id="manualLookup">Look up</button>
+    </div>
     <div id="scanResult" style="display:none;background:#eef4f8;border-radius:.5rem;padding:.7rem;font-size:.88rem">
       <strong id="srTitle"></strong>
       <div id="srAuthor" style="color:#6b655c;font-size:.82rem"></div>
@@ -2367,7 +2371,12 @@ document.getElementById('importFile').onchange = e => {
 // ---------- Barcode scanning ----------
 const scanDlg = document.getElementById('scanDlg'), scanVideo = document.getElementById('scanVideo'),
       scanStatus = document.getElementById('scanStatus'), scanResult = document.getElementById('scanResult');
-let scanStream = null, scanning = false, lastCode = null, foundBook = null;
+let scanStream = null, scanning = false, lastCode = null, foundBook = null, currentDetector = null;
+// older browsers without full <dialog> support: fall back to the open attribute
+if (!scanDlg.showModal) {
+  scanDlg.showModal = () => scanDlg.setAttribute('open', '');
+  scanDlg.close = () => scanDlg.removeAttribute('open');
+}
 
 document.getElementById('scanBtn').onclick = () => { scanDlg.showModal(); startScan(); };
 document.getElementById('scanClose').onclick = () => { scanDlg.close(); stopScan(); };
@@ -2402,11 +2411,17 @@ async function startScan() {
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     scanVideo.srcObject = scanStream;
     await scanVideo.play();
-  } catch (e) { scanError('Camera access was blocked. Allow camera permission and try again.'); return; }
+  } catch (e) {
+    scanError(e && e.name === 'NotAllowedError'
+      ? 'Camera permission was denied. Allow it: tap the lock icon in the address bar and set Camera to Allow (iPhone Settings → Safari → Camera → Allow), then reopen the scanner. Or type the ISBN below.'
+      : 'No usable camera on this device. You can still add the book by typing its ISBN below.');
+    return;
+  }
   scanning = true;
   if ('BarcodeDetector' in window) {
-    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
-    scanLoop(detector);
+    currentDetector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+    scanStatus.textContent = 'Camera ready — point at the barcode, or type the ISBN below.';
+    scanLoop(currentDetector);
   } else {
     loadZXing();
   }
@@ -2414,7 +2429,7 @@ async function startScan() {
 async function scanLoop(detector) {
   while (scanning) {
     try {
-      const codes = await detector.detect(scanVideo);
+      const codes = await (detector || currentDetector).detect(scanVideo);
       if (codes.length && codes[0].rawValue) { handleCode(codes[0].rawValue); return; }
     } catch (e) { /* transient frame errors are fine */ }
     await new Promise(r => setTimeout(r, 300));
@@ -2434,6 +2449,30 @@ function loadZXing() {
   s.onerror = () => scanError('Could not load the scanner (offline?). Type the ISBN under "+ Add book" instead.');
   document.head.appendChild(s);
 }
+async function manualLookup() {
+  const inp = document.getElementById('manualIsbn');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const isbn = toIsbn13(raw);
+  if (!isbn) {
+    scanStatus.textContent = '"' + raw + '" is not a valid ISBN — it needs to be 10 or 13 digits (dashes and spaces are fine).';
+    return;
+  }
+  scanning = false; stopScan(); lastCode = isbn;
+  scanStatus.textContent = 'Looking up ISBN ' + isbn + '…';
+  foundBook = await lookupBook(isbn);
+  if (foundBook) {
+    document.getElementById('srTitle').textContent = foundBook.title || 'Unknown title';
+    document.getElementById('srAuthor').textContent = foundBook.author || '';
+    document.getElementById('srMeta').textContent = 'ISBN ' + isbn + (foundBook.source ? ' · via ' + foundBook.source : '');
+    scanResult.style.display = 'block';
+  } else {
+    scanStatus.textContent = 'ISBN ' + isbn + ' was not found in Open Library or Google Books. Double-check the digits, or use "+ Add book" and enter the details yourself.';
+  }
+}
+document.getElementById('manualLookup').onclick = manualLookup;
+document.getElementById('manualIsbn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); manualLookup(); } });
+
 function toIsbn13(raw) {
   const d = raw.replace(/[^0-9Xx]/g, '');
   if (d.length === 13) return d;

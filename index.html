@@ -2343,7 +2343,22 @@ form.onsubmit = e => {
   };
   if (!data.title) return;
   if (idRaw) { const b = books.find(x => x.id === +idRaw); Object.assign(b, data); }
-  else books.push({ id: Date.now(), starter: false, ...data });
+  else {
+    // duplicate check: warn if a book with the same title (and author, when both known) is already on the list
+    const norm = s => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const dup = books.find(b => norm(b.title) === norm(data.title) &&
+      (!norm(data.author) || !norm(b.author) || norm(b.author) === norm(data.author)));
+    if (dup) {
+      const extra = [];
+      if (dup.rating) extra.push('rated ' + '\u2605'.repeat(dup.rating));
+      if (dup.notes) extra.push('your note: ' + dup.notes.slice(0, 60));
+      const msg = '"' + dup.title + '"' + (dup.author ? ' by ' + dup.author : '') +
+        ' is already in your collection' + (extra.length ? ' (' + extra.join(' · ') + ')' : '') +
+        '.\n\nAdd it again as a second copy anyway?';
+      if (!confirm(msg)) return;
+    }
+    books.push({ id: Date.now(), starter: false, ...data });
+  }
   save(); render(); dlg.close();
 };
 

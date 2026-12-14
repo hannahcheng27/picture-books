@@ -5,11 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hannah's Picture Book Collection</title>
 <style>
-  :root { --ink:#2d2a26; --cream:#faf7f1; --card:#fff; --terracotta:#c96f4a; --sage:#7a9464; --sky:#5b8ba8; --gold:#d9a441; --line:#e6ded2; }
+  :root { --ink:#3a362f; --cream:#f4f1ea; --card:#fffdf8; --terracotta:#c2744f; --sage:#8a9a6b; --sky:#7d93a6; --gold:#d4a13e; --line:#e4ded2; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:'Liberation Sans','Segoe UI',Arial,sans-serif; background:var(--cream); color:var(--ink); line-height:1.55; }
-  header { background:var(--sky); color:#fff; padding:2.2rem 1.5rem 1.8rem; text-align:center; }
-  header h1 { font-size:1.6rem; } header p { opacity:.92; max-width:46rem; margin:.4rem auto 0; }
+  header { background:var(--cream); color:var(--ink); padding:2.4rem 1.5rem 1.6rem; text-align:center; position:relative; }
+  header h1 { font-size:1.6rem; }
+  header .squig { display:block; margin:.55rem auto 0; }
+  .doodle { position:absolute; opacity:.85; pointer-events:none; }
+  .doodle.d1 { top:1.2rem; left:4%; } .doodle.d2 { top:1.6rem; right:5%; }
+  .doodle.d3 { bottom:1rem; left:8%; } .doodle.d4 { bottom:.9rem; right:9%; }
+  @media (max-width:480px) { .doodle { transform:scale(.8); } .doodle.d3, .doodle.d4 { display:none; } }
+  /* faint doodle stars scattered over the whole page background */
+  body::before { content:''; position:fixed; inset:0; z-index:-1; opacity:.05; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%233a362f' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M20 25 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z'/%3E%3Cpath d='M95 60 q6 -8 12 0 q-6 8 -12 0 z'/%3E%3Cpath d='M60 110 q5 5 10 0'/%3E%3Ccircle cx='120' cy='15' r='3'/%3E%3Cpath d='M110 118 l4 4 M114 118 l-4 4'/%3E%3C/g%3E%3C/svg%3E"); }
   main { max-width:72rem; margin:0 auto; padding:1.5rem; }
   .toolbar { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:1rem 0 1.2rem; }
   .toolbar input[type=search], .toolbar select { padding:.5rem .7rem; border:1px solid var(--line); border-radius:.4rem; font-size:.9rem; background:#fff; }
@@ -56,18 +64,19 @@
   .chipbox { display:flex; flex-wrap:wrap; gap:.35rem; }
   .lchip { cursor:pointer; border:1px solid var(--line); border-radius:1rem; padding:.18rem .6rem; font-size:.76rem; background:#fff; user-select:none; }
   .lchip.on { background:var(--sage); color:#fff; border-color:var(--sage); }
-  .langs { font-size:.78rem; color:#5b8ba8; margin:.15rem 0 .3rem; }
-  .hint { background:#eef4f8; border-left:4px solid var(--sky); padding:.7rem 1rem; font-size:.86rem; border-radius:0 .5rem .5rem 0; margin:.8rem 0 1.2rem; }
+  .langs { font-size:.78rem; color:#8a8378; margin:.15rem 0 .3rem; }
 </style>
 </head>
 <body>
 <header>
+  <svg class="doodle d1" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 6 l4.5 9 10 1.5 -7.2 7 1.7 10 -9 -4.7 -9 4.7 1.7 -10 -7.2 -7 10 -1.5 z" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <svg class="doodle d2" width="54" height="24" viewBox="0 0 54 24" aria-hidden="true"><path d="M3 12 q6 -10 12 0 q6 10 12 0 q6 -10 12 0 q5 8 12 2" fill="none" stroke="var(--sage)" stroke-width="2" stroke-linecap="round"/></svg>
+  <svg class="doodle d3" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 17 m-1 0 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M17 17 m-4 0 a4 4 0 1 1 8 0 a4 4 0 1 1 -8 0 M17 17 m-7 0 a7 7 0 1 1 14 0 a7 7 0 1 1 -14 0 M17 17 m-10 0 a10 10 0 1 1 20 0 a10 10 0 1 1 -20 0" fill="none" stroke="var(--sky)" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <svg class="doodle d4" width="52" height="34" viewBox="0 0 52 34" aria-hidden="true"><path d="M26 8 C 20 3, 10 3, 4 6 L4 28 C 10 25, 20 25, 26 30 C 32 25, 42 25, 48 28 L48 6 C 42 3, 32 3, 26 8 M26 8 L26 30" fill="none" stroke="var(--terracotta)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
   <h1>Hannah's Picture Book Collection</h1>
-  <p>All 100 classic starter books are pre-loaded below — shown in full whenever the search box is blank — plus every book you add. Search by title, author, summary, keyword, or your own notes.</p>
+  <svg class="squig" width="190" height="12" viewBox="0 0 190 12" aria-hidden="true"><path d="M3 7 Q 14 2, 25 7 T 47 7 T 69 7 T 91 7 T 113 7 T 135 7 T 157 7 T 179 7 L 187 6" fill="none" stroke="var(--terracotta)" stroke-width="2.4" stroke-linecap="round"/></svg>
 </header>
 <main>
-
-<div class="hint"><strong>How it works:</strong> the 100 starter books are pre-loaded; the gold <em>My note</em> boxes are yours alone — click <em>Note</em> on any book to write a reminder to yourself. Everything saves in this browser. Use <strong>Export</strong> regularly for a JSON backup (covers and all) and <strong>Import</strong> to restore anywhere.</div>
 
 <div class="toolbar">
   <input type="search" id="q" placeholder="Search title, author, summary, keyword, or your notes…">
@@ -120,6 +129,7 @@
   <div class="dlg-head">Scan a book barcode</div>
   <form onsubmit="return false" style="padding:1rem 1.2rem 1.2rem">
     <video id="scanVideo" playsinline style="width:100%;border-radius:.5rem;background:#000;min-height:11rem"></video>
+    <button type="button" id="torchBtn" style="display:none;margin-top:.4rem">🔦 Light on/off</button>
     <p id="scanStatus" style="font-size:.84rem;color:#6b655c;margin:.5rem 0">Point your camera at the book's barcode (the one starting with 978).</p>
     <div style="display:flex;gap:.4rem;margin-top:.6rem">
       <input id="manualIsbn" inputmode="numeric" placeholder="No barcode? Type the ISBN (10 or 13 digits)" style="flex:1">
@@ -2243,7 +2253,7 @@ document.getElementById('langCustom').addEventListener('keydown', e => {
 });
 
 function coverHTML(b) {
-  if (b.cover) return `<img class="cover" src="${esc(b.cover)}" alt="Cover of ${esc(b.title)}" loading="lazy" onerror="this.outerHTML='<div class=\\'coverph\\'>${esc(b.title)}</div>'">`;
+  if (b.cover) return `<img class="cover" src="${esc(b.cover)}" alt="Cover of ${esc(b.title)}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'coverph\\'>${esc(b.title)}</div>'">`;
   return `<div class="coverph">${esc(b.title)}</div>`;
 }
 
@@ -2273,7 +2283,7 @@ function render() {
         <h3>${esc(b.title)}</h3>
         <div class="author">${esc([b.author, b.illustrator ? 'ill. ' + b.illustrator : ''].filter(Boolean).join(' · '))}${b.year ? ' · ' + b.year : ''}</div>
         <div class="age">${esc(b.age || '')}</div>
-        ${(b.langs && b.langs.length) ? `<div class="langs">Available in ${b.langs.length} language${b.langs.length === 1 ? '' : 's'}: ${esc(b.langs.join(', '))}</div>` : ''}
+        ${(b.langs && b.langs.length) ? `<div class="langs">${esc((b.langs || []).join(' · '))}</div>` : ''}
         <div class="tags">${(b.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
         <div class="summary">${esc(b.summary || '')}</div>
         ${b.notes ? `<div class="mynote"><b>My note</b><br>${esc(b.notes)}</div>` : ''}
@@ -2411,6 +2421,19 @@ async function startScan() {
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     scanVideo.srcObject = scanStream;
     await scanVideo.play();
+    // show the flashlight button only when the camera supports it
+    try {
+      const cap = scanStream.getVideoTracks()[0].getCapabilities ? scanStream.getVideoTracks()[0].getCapabilities() : null;
+      const torchBtn = document.getElementById('torchBtn');
+      if (cap && cap.torch) {
+        torchBtn.style.display = 'inline-block';
+        torchBtn.onclick = () => {
+          const tr = scanStream.getVideoTracks()[0];
+          tr.applyConstraints({ advanced: [{ torch: !tr._torchOn }] });
+          tr._torchOn = !tr._torchOn;
+        };
+      } else torchBtn.style.display = 'none';
+    } catch (e) { /* torch unsupported: fine */ }
   } catch (e) {
     scanError(e && e.name === 'NotAllowedError'
       ? 'Camera permission was denied. Allow it: tap the lock icon in the address bar and set Camera to Allow (iPhone Settings → Safari → Camera → Allow), then reopen the scanner. Or type the ISBN below.'
@@ -2432,7 +2455,7 @@ async function scanLoop(detector) {
       const codes = await (detector || currentDetector).detect(scanVideo);
       if (codes.length && codes[0].rawValue) { handleCode(codes[0].rawValue); return; }
     } catch (e) { /* transient frame errors are fine */ }
-    await new Promise(r => setTimeout(r, 300));
+    await new Promise(r => setTimeout(r, 180));
   }
 }
 function loadZXing() {
@@ -2442,6 +2465,7 @@ function loadZXing() {
   s.onload = () => {
     scanStatus.textContent = 'Point your camera at the barcode.';
     const reader = new ZXing.BrowserMultiFormatReader();
+    try { reader.hints = new Map([[ZXing.DecodeHintType.TRY_HARDER, true]]); } catch (e) { /* older lib */ }
     reader.decodeFromVideoDevice(null, scanVideo, (result) => {
       if (scanning && result) { handleCode(result.getText()); }
     });
@@ -2486,7 +2510,15 @@ function toIsbn13(raw) {
 }
 async function handleCode(raw) {
   if (!scanning) return;
+  const digits = raw.replace(/[^0-9Xx]/g, '');
   const isbn = toIsbn13(raw);
+  if (isbn && !/^(97[89])/.test(isbn)) {
+    // detected a real barcode, but not an ISBN (e.g., a price/record code on imported books)
+    scanning = false;
+    scanStatus.textContent = 'That is a barcode, but not the ISBN — it does not start with 978. On books printed outside the US, look for the second barcode (usually right above or below) whose number starts with 978, and scan that one. Or type the ISBN below.';
+    setTimeout(() => { lastCode = null; scanning = true; if (currentDetector) scanLoop(currentDetector); }, 4000);
+    return;
+  }
   if (!isbn) return;
   if (isbn === lastCode) return;
   lastCode = isbn;
@@ -2527,9 +2559,11 @@ async function lookupBook(isbn) {
   return null;
 }
 
+let qTimer = null;
 q.addEventListener('input', () => {
   if (q.value.trim() === '') { fAge.value = ''; fTag.value = ''; fLang.value = ''; fRating.value = ''; }
-  render();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(render, 180);   // don't rebuild 100 cards on every keystroke — that's what heated the phone
 });
 [fAge, fTag, fLang, fRating].forEach(el => el.addEventListener('input', render));
 render();

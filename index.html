@@ -151,7 +151,7 @@
 </dialog>
 
 </main>
-<footer>Version v3 (100 books pre-loaded) · Starter covers from Open Library · Your notes and additions saved locally in this browser · Export regularly to keep a backup.</footer>
+<footer>Version v3 (101 books pre-loaded) · Starter covers from Open Library · Your notes and additions saved locally in this browser · Export regularly to keep a backup.</footer>
 
 <script>
 // Starter collection: 100 classic picture books.
@@ -2157,6 +2157,27 @@ const STARTER_BOOKS = [
   "summary": "Everyday objects become round things, square things, and hexagons in this gently rhyming concept book.",
   "notes": "",
   "starter": true
+ },
+ {
+  "title": "原來蛋糕可以這樣分",
+  "author": "金曉恩（HyoEun Kim）",
+  "age": "4–7",
+  "lang": "Traditional Chinese",
+  "tags": [
+   "sharing",
+   "fairness",
+   "math",
+   "siblings",
+   "cake"
+  ],
+  "rating": 0,
+  "isbn": "9789864405909",
+  "cover": "https://www.vikingbook.com.tw/upload/product/2455/ae25abedfad6ab76b688a151838179ecv46km.jpg",
+  "year": 2025,
+  "summary": "A family of five siblings has to split everything into five — a math picture book about dividing a cake fairly that quietly becomes a story about patience, fairness, and caring for everyone even when there isn't enough. Translated from Korean by 蘇懿禎.",
+  "notes": "",
+  "starter": true,
+  "late": true
  }
 ];
 </script>
@@ -2178,6 +2199,18 @@ books.forEach(b => {
   if (!Array.isArray(b.langs)) b.langs = b.lang ? [b.lang] : (b.starter ? ['English'] : []);
   delete b.lang;
 });
+// migrate: pull in late additions to the starter set (matched by ISBN, so nothing duplicates)
+if (typeof STARTER_BOOKS !== 'undefined') {
+  const have = new Set(books.map(b => b.isbn).filter(Boolean));
+  STARTER_BOOKS.forEach(s => {
+    if (s.late && s.isbn && !have.has(s.isbn)) {
+      const nb = JSON.parse(JSON.stringify(s));
+      if (!Array.isArray(nb.langs)) nb.langs = nb.lang ? [nb.lang] : [];
+      delete nb.lang;
+      books.push(nb);
+    }
+  });
+}
 // migrate: every book needs a unique id (starter books were seeded without one)
 const maxId = books.reduce((m, b) => Math.max(m, +b.id || 0), Date.now() - 1);
 let nextId = Math.max(maxId, Date.now()) + 1;
@@ -2506,7 +2539,7 @@ async function manualLookup() {
     document.getElementById('srMeta').textContent = 'ISBN ' + isbn + (foundBook.source ? ' · via ' + foundBook.source : '');
     scanResult.style.display = 'block';
   } else {
-    scanStatus.textContent = 'ISBN ' + isbn + ' was not found in Open Library or Google Books. Double-check the digits, or use "+ Add book" and enter the details yourself.';
+    scanStatus.textContent = 'ISBN ' + isbn + ' is not in Open Library or Google Books — newer books and editions published in Taiwan or China are often missing there. No problem: use "+ Add book" and type the details yourself; the duplicate check will still catch it if it is already on your list.';
   }
 }
 document.getElementById('manualLookup').onclick = manualLookup;
@@ -2559,6 +2592,16 @@ async function lookupBook(isbn) {
     if (rec && rec.title) {
       return { title: rec.title, author: (rec.authors && rec.authors[0] && rec.authors[0].name) || '',
                cover: rec.cover ? rec.cover.medium : '', source: 'Open Library' };
+    }
+  } catch (e) { /* fall through */ }
+  // …then the Open Library full-text search (catches records the books-API misses)…
+  try {
+    const rs = await fetch('https://openlibrary.org/search.json?q=isbn:' + isbn + '&fields=title,author_name,cover_i&limit=1');
+    const js = await rs.json();
+    if (js.docs && js.docs[0]) {
+      const doc = js.docs[0];
+      return { title: doc.title || '', author: (doc.author_name && doc.author_name[0]) || '',
+               cover: doc.cover_i ? 'https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg' : '', source: 'Open Library' };
     }
   } catch (e) { /* fall through */ }
   // …then Google Books as backup.
